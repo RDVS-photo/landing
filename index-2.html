@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RDVS Photo — Collaboration Requests</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #060809;
+    --off-black: #0d1012;
+    --charcoal: #171c1e;
+    --mid: #263033;
+    --muted: #4a5a5e;
+    --light: #8a9ea3;
+    --cream: #dfe8e9;
+    --gold: #8bbfc4;
+    --gold-light: #aed4d8;
+    --gold-glow: rgba(139,191,196,0.10);
+    --gold-border: rgba(139,191,196,0.22);
+    --white: #eaf3f4;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--cream);
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    cursor: none;
+    overflow-x: hidden;
+  }
+
+  .cursor {
+    position: fixed; width: 8px; height: 8px;
+    background: var(--gold); border-radius: 50%;
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%,-50%);
+    transition: width 0.2s ease, height 0.2s ease;
+  }
+  .cursor-ring {
+    position: fixed; width: 32px; height: 32px;
+    border: 1px solid var(--gold-border); border-radius: 50%;
+    pointer-events: none; z-index: 9998;
+    transform: translate(-50%,-50%);
+    transition: opacity 0.2s ease;
+  }
+
+  body::before {
+    content: ''; position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+    opacity: 0.035; pointer-events: none; z-index: 9000;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh; display: flex; flex-direction: column;
+    justify-content: center; padding: 80px 10vw;
+    position: relative; border-bottom: 1px solid var(--mid); overflow: hidden;
+  }
+  .hero::before {
+    content: ''; position: absolute; top: 15%; left: -10%;
+    width: 55%; height: 65%;
+    background: radial-gradient(ellipse, rgba(139,191,196,0.035) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero::after {
+    content: ''; position: absolute; right: 0; top: 0;
+    width: 1px; height: 100%;
+    background: linear-gradient(to bottom, transparent, var(--gold), transparent);
+    opacity: 0.18;
+  }
+  .hero-eyebrow {
+    font-size: 10px; font-weight: 500; letter-spacing: 0.35em;
+    text-transform: uppercase; color: var(--gold);
+    margin-bottom: 48px; opacity: 0;
+    animation: fadeUp 0.8s ease forwards 0.2s;
+  }
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(56px,9vw,130px); font-weight: 300;
+    line-height: 0.92; letter-spacing: -0.02em;
+    color: var(--white); margin-bottom: 40px;
+    opacity: 0; animation: fadeUp 0.9s ease forwards 0.4s;
+  }
+  .hero-title em { font-style: italic; color: var(--gold-light); }
+  .hero-sub {
+    font-size: 12px; font-weight: 300; letter-spacing: 0.12em;
+    color: var(--light); max-width: 400px; line-height: 2;
+    margin-bottom: 32px; opacity: 0;
+    animation: fadeUp 0.9s ease forwards 0.6s;
+  }
+
+  /* Portfolio link */
+  .hero-portfolio {
+    display: inline-flex; align-items: center; gap: 12px;
+    font-size: 10px; font-weight: 400; letter-spacing: 0.25em;
+    text-transform: uppercase; color: var(--light);
+    text-decoration: none; margin-bottom: 48px;
+    opacity: 0; animation: fadeUp 0.9s ease forwards 0.7s;
+    cursor: none; transition: color 0.25s;
+    border-bottom: 1px solid var(--mid); padding-bottom: 6px;
+    width: fit-content;
+  }
+  .hero-portfolio:hover { color: var(--gold-light); border-color: var(--gold-border); }
+  .hero-portfolio::before { content: '↗'; font-size: 12px; }
+
+  .hero-cta {
+    display: inline-flex; align-items: center; gap: 20px;
+    font-size: 11px; font-weight: 500; letter-spacing: 0.3em;
+    text-transform: uppercase; color: var(--cream);
+    text-decoration: none; opacity: 0; cursor: none;
+    animation: fadeUp 0.9s ease forwards 0.85s;
+  }
+  .hero-cta::after {
+    content: ''; display: block; width: 48px; height: 1px;
+    background: var(--gold); transition: width 0.3s ease;
+  }
+  .hero-cta:hover::after { width: 80px; }
+
+  .availability-badge {
+    position: absolute; bottom: 48px; right: 10vw;
+    text-align: right; opacity: 0;
+    animation: fadeUp 0.9s ease forwards 1s;
+  }
+  .availability-badge .num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 64px; font-weight: 300; color: var(--gold); line-height: 1; display: block;
+  }
+  .availability-badge .label {
+    font-size: 9px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--muted);
+  }
+
+  /* ── FORM ── */
+  .form-section { padding: 120px 10vw; max-width: 1200px; margin: 0 auto; }
+  .section-label {
+    font-size: 9px; letter-spacing: 0.4em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 16px;
+  }
+  .step { display: none; animation: fadeUp 0.5s ease forwards; }
+  .step.active { display: block; }
+  .step-header { margin-bottom: 56px; }
+  .step-number {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 11px; font-weight: 400; letter-spacing: 0.3em;
+    text-transform: uppercase; color: var(--muted);
+    display: block; margin-bottom: 20px;
+  }
+  .step-number .current { color: var(--gold-light); }
+  .step-question {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(26px,3.5vw,44px); font-weight: 300;
+    color: var(--white); line-height: 1.25; max-width: 640px;
+  }
+  .step-question em { font-style: italic; color: var(--gold-light); }
+  .step-question .name-highlight {
+    color: var(--gold-light); font-style: italic;
+  }
+  .step-hint { font-size: 11px; color: var(--muted); letter-spacing: 0.08em; margin-top: 14px; }
+
+  /* ── STEP 0: NAME ── */
+  .name-input-wrap { margin: 8px 0 48px; }
+  .name-giant-input {
+    width: 100%; background: transparent; border: none;
+    border-bottom: 1px solid var(--mid); color: var(--white);
+    font-family: 'Cormorant Garamond', serif; font-size: clamp(32px,5vw,64px);
+    font-weight: 300; padding: 16px 0; outline: none;
+    transition: border-color 0.3s; caret-color: var(--gold);
+    letter-spacing: -0.01em;
+  }
+  .name-giant-input::placeholder { color: var(--mid); font-style: italic; }
+  .name-giant-input:focus { border-color: var(--gold-border); }
+
+  /* ── SHOOT TYPE CARDS ── */
+  .options-grid {
+    display: grid; grid-template-columns: repeat(auto-fill,minmax(200px,1fr));
+    gap: 2px; margin-bottom: 48px;
+  }
+  .option-card {
+    border: 1px solid var(--mid); padding: 28px 24px; cursor: none;
+    transition: border-color 0.25s, background 0.25s;
+    position: relative; overflow: hidden; background: var(--off-black);
+  }
+  .option-card::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, var(--gold-glow), transparent);
+    opacity: 0; transition: opacity 0.25s;
+  }
+  .option-card:hover { border-color: var(--gold); }
+  .option-card:hover::before { opacity: 1; }
+  .option-card.selected { border-color: var(--gold); background: var(--charcoal); }
+  .option-card.selected::before { opacity: 1; }
+  .option-card .option-icon { font-size: 22px; margin-bottom: 16px; display: block; }
+  .option-card .option-title {
+    font-family: 'Cormorant Garamond', serif; font-size: 20px; font-weight: 400;
+    color: var(--cream); display: block; margin-bottom: 6px;
+  }
+  .option-card .option-desc { font-size: 10px; color: var(--muted); letter-spacing: 0.06em; line-height: 1.7; }
+  .option-card .check {
+    position: absolute; top: 16px; right: 16px; width: 16px; height: 16px;
+    border: 1px solid var(--mid); border-radius: 50%; transition: all 0.2s;
+  }
+  .option-card.selected .check { background: var(--gold); border-color: var(--gold); }
+
+  /* ── LIGHTING / SHOOT TYPE PHOTO CARDS ── */
+  .photo-card-grid {
+    display: grid; grid-template-columns: repeat(auto-fill,minmax(220px,1fr));
+    gap: 3px; margin-bottom: 48px;
+  }
+  .photo-card {
+    position: relative; height: 280px; cursor: none;
+    overflow: hidden; border: 1px solid var(--mid); transition: border-color 0.3s;
+  }
+  .pc-bg {
+    position: absolute; inset: 0; background-size: cover; background-position: center;
+    transition: transform 0.6s cubic-bezier(0.25,0.46,0.45,0.94), filter 0.4s ease;
+    filter: brightness(0.22) saturate(0.5); will-change: transform;
+  }
+  .pc-tint {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(6,8,9,0.88) 0%, rgba(6,8,9,0.45) 50%, rgba(6,8,9,0.15) 100%);
+    transition: opacity 0.4s ease;
+  }
+  .pc-wash {
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(139,191,196,0.07), transparent 60%);
+    opacity: 0; transition: opacity 0.4s ease;
+  }
+  .photo-card:hover .pc-bg { filter: brightness(0.55) saturate(0.9); transform: scale(1.05); }
+  .photo-card:hover .pc-tint { opacity: 0.55; }
+  .photo-card:hover .pc-wash { opacity: 1; }
+  .photo-card:hover { border-color: var(--gold); }
+  .photo-card.selected { border-color: var(--gold); }
+  .photo-card.selected .pc-bg { filter: brightness(0.6) saturate(1); transform: scale(1.02); }
+  .photo-card.selected .pc-wash { opacity: 1; }
+  .pc-content {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    justify-content: flex-end; padding: 24px; z-index: 2;
+  }
+  .pc-icon { font-size: 20px; margin-bottom: 12px; }
+  .pc-title {
+    font-family: 'Cormorant Garamond', serif; font-size: 24px; font-weight: 300;
+    color: var(--white); display: block; margin-bottom: 6px; transition: color 0.3s;
+  }
+  .photo-card:hover .pc-title, .photo-card.selected .pc-title { color: var(--gold-light); }
+  .pc-desc {
+    font-size: 10px; color: rgba(255,255,255,0.38); letter-spacing: 0.06em;
+    line-height: 1.7; transition: color 0.3s;
+  }
+  .photo-card:hover .pc-desc { color: rgba(255,255,255,0.65); }
+  .pc-check {
+    position: absolute; top: 16px; right: 16px; width: 18px; height: 18px;
+    border: 1px solid rgba(139,191,196,0.25); border-radius: 50%; z-index: 3;
+    transition: all 0.25s; display: flex; align-items: center; justify-content: center;
+    font-size: 9px; color: var(--black);
+  }
+  .photo-card.selected .pc-check { background: var(--gold); border-color: var(--gold); }
+  .photo-card.selected .pc-check::after { content: '✓'; }
+
+  /* ── TEXT INPUTS ── */
+  .text-input-wrap { margin-bottom: 48px; }
+  .styled-input {
+    width: 100%; background: transparent; border: none;
+    border-bottom: 1px solid var(--mid); color: var(--cream);
+    font-family: 'Cormorant Garamond', serif; font-size: 28px; font-weight: 300;
+    padding: 16px 0; outline: none; transition: border-color 0.3s; caret-color: var(--gold);
+  }
+  .styled-input::placeholder { color: var(--muted); font-style: italic; }
+  .styled-input:focus { border-color: var(--gold); }
+
+  /* ── CALENDAR ── */
+  .calendar-wrap { margin-bottom: 48px; }
+  .calendar-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 32px; }
+  .cal-month { font-family: 'Cormorant Garamond', serif; font-size: 28px; font-weight: 300; color: var(--white); }
+  .cal-nav { display: flex; gap: 16px; }
+  .cal-btn {
+    background: none; border: 1px solid var(--mid); color: var(--light);
+    width: 36px; height: 36px; cursor: none; font-size: 14px;
+    transition: border-color 0.2s, color 0.2s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .cal-btn:hover { border-color: var(--gold); color: var(--gold); }
+  .cal-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 2px; }
+  .cal-day-label {
+    font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted);
+    text-align: center; padding: 8px 0 16px;
+  }
+  .cal-day {
+    aspect-ratio: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 300; color: var(--muted); position: relative; cursor: default;
+  }
+  .cal-day.available {
+    color: var(--cream); cursor: none; background: var(--off-black);
+    border: 1px solid var(--mid); transition: border-color 0.2s, background 0.2s;
+  }
+  .cal-day.available:hover { border-color: var(--gold); background: var(--charcoal); }
+  .cal-day.available.selected { background: var(--gold); border-color: var(--gold); color: var(--black); font-weight: 500; }
+  .cal-day .location-dot {
+    width: 4px; height: 4px; border-radius: 50%; background: var(--gold);
+    position: absolute; bottom: 6px; opacity: 0.45;
+  }
+  .cal-day.available.selected .location-dot { background: var(--black); opacity: 0.35; }
+  .cal-legend { display: flex; gap: 32px; margin-top: 24px; flex-wrap: wrap; }
+  .legend-item { display: flex; align-items: center; gap: 8px; font-size: 10px; letter-spacing: 0.1em; color: var(--muted); }
+  .legend-dot { width: 6px; height: 6px; border-radius: 50%; }
+  .selected-dates { margin-top: 20px; min-height: 24px; }
+  .selected-date-tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    border: 1px solid var(--gold); padding: 4px 12px;
+    font-size: 11px; letter-spacing: 0.1em; color: var(--gold); margin: 4px 4px 4px 0;
+  }
+  .selected-date-tag button {
+    background: none; border: none; color: var(--gold); cursor: none;
+    font-size: 14px; line-height: 1; padding: 0; opacity: 0.6; transition: opacity 0.2s;
+  }
+  .selected-date-tag button:hover { opacity: 1; }
+
+  /* ── CONTACT FIELDS ── */
+  .contact-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 32px 48px; margin-bottom: 48px; }
+  @media (max-width: 600px) { .contact-fields { grid-template-columns: 1fr; } }
+  .field-group { position: relative; }
+  .field-label { font-size: 9px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold); display: block; margin-bottom: 12px; }
+  .field-input {
+    width: 100%; background: transparent; border: none;
+    border-bottom: 1px solid var(--mid); color: var(--cream);
+    font-family: 'Montserrat', sans-serif; font-size: 14px; font-weight: 300;
+    padding: 10px 0; outline: none; transition: border-color 0.3s; caret-color: var(--gold);
+  }
+  .field-input:focus { border-color: var(--gold); }
+  .field-input::placeholder { color: var(--muted); }
+  textarea.field-input { resize: none; height: 80px; line-height: 1.8; }
+
+  /* Dropdown */
+  .field-select {
+    width: 100%; background: transparent; border: none;
+    border-bottom: 1px solid var(--mid); color: var(--cream);
+    font-family: 'Montserrat', sans-serif; font-size: 14px; font-weight: 300;
+    padding: 10px 0; outline: none; transition: border-color 0.3s;
+    cursor: none; appearance: none; -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='7' viewBox='0 0 12 7'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238bbfc4' stroke-width='1' fill='none'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 4px center;
+  }
+  .field-select:focus { border-color: var(--gold); }
+  .field-select option { background: #0d1012; color: var(--cream); }
+
+  /* Phone field (shown when WhatsApp/SMS selected) */
+
+
+  /* ── PHOTO UPLOAD ── */
+  .upload-area {
+    border: 1px dashed var(--mid); padding: 40px 32px;
+    text-align: center; cursor: none;
+    transition: border-color 0.3s, background 0.3s;
+    position: relative; margin-bottom: 16px;
+  }
+  .upload-area:hover { border-color: var(--gold-border); background: var(--off-black); }
+  .upload-area.drag-over { border-color: var(--gold); background: var(--charcoal); }
+  .upload-area input[type="file"] {
+    position: absolute; inset: 0; opacity: 0; cursor: none; width: 100%; height: 100%;
+  }
+  .upload-icon { font-size: 28px; margin-bottom: 16px; display: block; color: var(--muted); }
+  .upload-title {
+    font-family: 'Cormorant Garamond', serif; font-size: 20px; font-weight: 300;
+    color: var(--light); margin-bottom: 8px;
+  }
+  .upload-desc { font-size: 10px; color: var(--muted); letter-spacing: 0.1em; line-height: 1.8; }
+  .upload-hint { font-size: 10px; color: var(--muted); letter-spacing: 0.1em; margin-bottom: 32px; }
+
+  .upload-previews {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px;
+  }
+  .upload-thumb {
+    width: 72px; height: 72px; background-size: cover; background-position: center;
+    border: 1px solid var(--mid); position: relative; flex-shrink: 0;
+  }
+  .upload-thumb-remove {
+    position: absolute; top: -6px; right: -6px; width: 16px; height: 16px;
+    background: var(--gold); color: var(--black); border: none; border-radius: 50%;
+    font-size: 10px; cursor: none; display: flex; align-items: center; justify-content: center;
+    line-height: 1;
+  }
+
+  /* ── NAV BUTTONS ── */
+  .step-nav {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-top: 48px; padding-top: 32px; border-top: 1px solid var(--mid);
+  }
+  .btn-back {
+    font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--muted); background: none; border: none; cursor: none;
+    transition: color 0.2s; display: flex; align-items: center; gap: 12px;
+  }
+  .btn-back::before { content: ''; display: block; width: 24px; height: 1px; background: currentColor; transition: width 0.2s; }
+  .btn-back:hover { color: var(--cream); }
+  .btn-back:hover::before { width: 40px; }
+  .btn-next-group { display: flex; align-items: center; gap: 20px; }
+  .btn-next {
+    font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--black); background: var(--gold); border: none; padding: 16px 40px;
+    cursor: none; transition: background 0.2s; display: flex; align-items: center; gap: 16px;
+  }
+  .btn-next::after { content: '→'; font-size: 14px; }
+  .btn-next:hover { background: var(--gold-light); }
+
+  /* ── PROGRESS ── */
+  .progress-bar {
+    position: fixed; top: 0; left: 0; height: 2px; background: var(--gold);
+    transition: width 0.5s cubic-bezier(0.4,0,0.2,1); z-index: 100;
+    box-shadow: 0 0 10px rgba(139,191,196,0.35);
+  }
+
+  /* ── CONFIRMATION ── */
+  .confirmation { display: none; text-align: center; padding: 80px 20px; animation: fadeUp 0.6s ease forwards; }
+  .confirmation.active { display: block; }
+  .conf-mark {
+    width: 64px; height: 64px; border: 1px solid var(--gold); border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 24px; color: var(--gold); margin-bottom: 48px;
+  }
+  .conf-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(36px,5vw,64px); font-weight: 300; color: var(--white); margin-bottom: 24px; line-height: 1.1; }
+  .conf-title em { font-style: italic; color: var(--gold-light); }
+  .conf-body { font-size: 12px; letter-spacing: 0.1em; color: var(--light); line-height: 2.2; max-width: 480px; margin: 0 auto 48px; }
+  .conf-note { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+
+  /* ── FOOTER ── */
+  footer {
+    padding: 40px 10vw; border-top: 1px solid var(--mid);
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;
+  }
+  .footer-brand { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-weight: 300; letter-spacing: 0.1em; color: var(--cream); }
+  .footer-copy { font-size: 10px; letter-spacing: 0.2em; color: var(--muted); text-transform: uppercase; }
+  .footer-admin { font-size: 9px; letter-spacing: 0.2em; color: var(--mid); text-transform: uppercase; cursor: none; text-decoration: none; transition: color 0.2s; }
+  .footer-admin:hover { color: var(--muted); }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--black); }
+  ::-webkit-scrollbar-thumb { background: var(--mid); border-radius: 2px; }
+
+  /* ═══ ADMIN ═══ */
+  #adminOverlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(6,8,9,0.97); z-index: 8000; overflow-y: auto;
+  }
+  #adminOverlay.open { display: block; }
+  .admin-panel { max-width: 700px; margin: 0 auto; padding: 80px 40px; }
+  .admin-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 64px; }
+  .admin-title { font-family: 'Cormorant Garamond', serif; font-size: 40px; font-weight: 300; color: var(--white); }
+  .admin-close {
+    background: none; border: 1px solid var(--mid); color: var(--light);
+    width: 40px; height: 40px; cursor: none; font-size: 18px;
+    transition: border-color 0.2s, color 0.2s; display: flex; align-items: center; justify-content: center;
+  }
+  .admin-close:hover { border-color: var(--gold); color: var(--gold); }
+  .admin-section { margin-bottom: 56px; }
+  .admin-section-title { font-size: 9px; letter-spacing: 0.4em; text-transform: uppercase; color: var(--gold); margin-bottom: 24px; padding-bottom: 12px; border-bottom: 1px solid var(--mid); }
+  .slots-control { display: flex; align-items: center; gap: 24px; }
+  .slots-btn {
+    background: none; border: 1px solid var(--mid); color: var(--cream);
+    width: 40px; height: 40px; cursor: none; font-size: 20px; font-weight: 300;
+    transition: border-color 0.2s, color 0.2s; display: flex; align-items: center; justify-content: center;
+  }
+  .slots-btn:hover { border-color: var(--gold); color: var(--gold); }
+  .slots-display { font-family: 'Cormorant Garamond', serif; font-size: 56px; font-weight: 300; color: var(--gold); line-height: 1; }
+  .slots-label { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+  .blocked-cal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .blocked-cal-month { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 300; color: var(--white); }
+  .blocked-cal-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 2px; }
+  .bcd-label { font-size: 8px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); text-align: center; padding: 6px 0 12px; }
+  .bcd { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-size: 12px; color: var(--muted); }
+  .bcd.weekend { background: var(--off-black); border: 1px solid var(--mid); color: var(--cream); cursor: none; transition: border-color 0.2s; position: relative; }
+  .bcd.weekend:hover { border-color: var(--gold); }
+  .bcd.weekend.blocked { background: var(--charcoal); border-color: rgba(139,191,196,0.12); color: var(--muted); }
+  .bcd.weekend.blocked::after { content: '×'; position: absolute; top: 3px; right: 5px; font-size: 10px; color: var(--gold); opacity: 0.5; }
+  .admin-photo-grid { display: grid; gap: 16px; }
+  .admin-photo-row { display: grid; grid-template-columns: 120px 1fr; gap: 16px; align-items: center; }
+  .admin-photo-preview {
+    height: 60px; background: var(--charcoal); border: 1px solid var(--mid);
+    background-size: cover; background-position: center;
+    font-size: 9px; letter-spacing: 0.1em; color: var(--muted);
+    display: flex; align-items: center; justify-content: center; text-transform: uppercase;
+  }
+  .photo-url-input {
+    background: transparent; border: 1px solid var(--mid); color: var(--cream);
+    font-family: 'Montserrat', sans-serif; font-size: 11px; font-weight: 300;
+    padding: 10px 14px; outline: none; width: 100%; transition: border-color 0.2s; caret-color: var(--gold);
+  }
+  .photo-url-input:focus { border-color: var(--gold); }
+  .photo-url-input::placeholder { color: var(--muted); }
+  .admin-save {
+    font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--black); background: var(--gold); border: none; padding: 16px 48px;
+    cursor: none; transition: background 0.2s; display: inline-flex; align-items: center; gap: 12px;
+  }
+  .admin-save:hover { background: var(--gold-light); }
+  .admin-saved-msg { font-size: 10px; letter-spacing: 0.2em; color: var(--gold); text-transform: uppercase; opacity: 0; transition: opacity 0.3s; margin-left: 20px; }
+  .admin-saved-msg.show { opacity: 1; }
+  .admin-login { max-width: 400px; margin: 120px auto; text-align: center; }
+  .admin-login-title { font-family: 'Cormorant Garamond', serif; font-size: 36px; font-weight: 300; color: var(--white); margin-bottom: 40px; }
+  .admin-pw-input {
+    width: 100%; background: transparent; border: none; border-bottom: 1px solid var(--mid);
+    color: var(--cream); font-family: 'Montserrat', sans-serif; font-size: 16px; font-weight: 300;
+    padding: 12px 0; outline: none; caret-color: var(--gold); text-align: center; letter-spacing: 0.3em; margin-bottom: 40px;
+  }
+  .admin-pw-input:focus { border-color: var(--gold); }
+  .admin-pw-error { font-size: 10px; letter-spacing: 0.2em; color: #c47a7a; text-transform: uppercase; margin-top: 16px; min-height: 16px; }
+
+  /* Portfolio link in admin */
+  .admin-text-input {
+    background: transparent; border: 1px solid var(--mid); color: var(--cream);
+    font-family: 'Montserrat', sans-serif; font-size: 12px; font-weight: 300;
+    padding: 12px 16px; outline: none; width: 100%; transition: border-color 0.2s; caret-color: var(--gold);
+  }
+  .admin-text-input:focus { border-color: var(--gold); }
+  .admin-text-input::placeholder { color: var(--muted); }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+<div class="progress-bar" id="progressBar" style="width:0%"></div>
+
+<!-- ═══ HERO ═══ -->
+<section class="hero">
+  <p class="hero-eyebrow">RDVS Photo &nbsp;/&nbsp; Sydney, Australia</p>
+  <h1 class="hero-title">Visual<br>collabor<em>ations</em><br>by selection.</h1>
+  <p class="hero-sub">Automotive and commercial photography. Each project taken on merit. Accepting 2–3 collaborations per month.</p>
+  <a href="#portfolioLink" id="heroPortfolioLink" class="hero-portfolio" target="_blank" rel="noopener" style="display:none;">View portfolio</a>
+  <a href="#collaborate" class="hero-cta">Submit a collaboration request</a>
+  <div class="availability-badge">
+    <span class="num" id="heroSlots">2</span>
+    <span class="label">Slots remaining<br>this month</span>
+  </div>
+</section>
+
+<!-- ═══ FORM ═══ -->
+<section class="form-section" id="collaborate">
+  <div style="position:relative;">
+
+    <!-- STEP 0: Name -->
+    <div class="step active" id="step0">
+      <div class="step-header">
+        <h2 class="step-question">Let's start with<br>your <em>name.</em></h2>
+        <p class="step-hint">First name is fine.</p>
+      </div>
+      <div class="name-input-wrap">
+        <input
+          type="text"
+          class="name-giant-input"
+          id="clientName"
+          placeholder="Your name"
+          autocomplete="given-name"
+          onkeydown="if(event.key==='Enter'&&this.value.trim())goToStep(1)"
+        />
+      </div>
+      <div class="step-nav">
+        <span></span>
+        <div class="btn-next-group">
+          <button class="btn-next" onclick="startFromName()">Continue</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 1: Shoot type -->
+    <div class="step" id="step1">
+      <div class="step-header">
+        <span class="step-number">Collaboration Request &nbsp;·&nbsp; <span class="current">1</span> / 4</span>
+        <h2 class="step-question" id="q1"></h2>
+        <p class="step-hint">Select all that apply.</p>
+      </div>
+      <div class="photo-card-grid" id="shootGrid"></div>
+      <div class="text-input-wrap" id="carModelWrap" style="display:none;">
+        <label class="field-label">Tell me about the car</label>
+        <input type="text" class="styled-input" id="carModel" placeholder="e.g. 2003 Alfa Romeo 147 GTA — Malpensa Grey" />
+      </div>
+      <div class="step-nav"><span></span><div class="btn-next-group"><button class="btn-next" onclick="goToStep(2)">Continue</button></div></div>
+    </div>
+
+    <!-- STEP 2: Lighting -->
+    <div class="step" id="step2">
+      <div class="step-header">
+        <span class="step-number">Collaboration Request &nbsp;·&nbsp; <span class="current">2</span> / 4</span>
+        <h2 class="step-question" id="q2"></h2>
+        <p class="step-hint">The quality of light defines the frame.</p>
+      </div>
+      <div class="photo-card-grid" id="lightingGrid"></div>
+      <div class="step-nav"><button class="btn-back" onclick="goToStep(1)">Back</button><div class="btn-next-group"><button class="btn-next" onclick="goToStep(3)">Continue</button></div></div>
+    </div>
+
+    <!-- STEP 3: Calendar -->
+    <div class="step" id="step3">
+      <div class="step-header">
+        <span class="step-number">Collaboration Request &nbsp;·&nbsp; <span class="current">3</span> / 4</span>
+        <h2 class="step-question" id="q3"></h2>
+        <p class="step-hint">Available weekends are highlighted. Select one or more preferred dates.</p>
+      </div>
+      <div class="calendar-wrap">
+        <div class="calendar-header">
+          <span class="cal-month" id="calMonthLabel"></span>
+          <div class="cal-nav">
+            <button class="cal-btn" onclick="changeMonth(-1)">←</button>
+            <button class="cal-btn" onclick="changeMonth(1)">→</button>
+          </div>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+        <div class="cal-legend">
+          <div class="legend-item"><div class="legend-dot" style="background:var(--gold)"></div>Available</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--mid)"></div>Unavailable</div>
+        </div>
+        <div class="selected-dates" id="selectedDatesDisplay"></div>
+      </div>
+      <div class="step-nav"><button class="btn-back" onclick="goToStep(2)">Back</button><div class="btn-next-group"><button class="btn-next" onclick="goToStep(4)">Continue</button></div></div>
+    </div>
+
+    <!-- STEP 4: Contact -->
+    <div class="step" id="step4">
+      <div class="step-header">
+        <span class="step-number">Collaboration Request &nbsp;·&nbsp; <span class="current">4</span> / 4</span>
+        <h2 class="step-question" id="q4"></h2>
+        <p class="step-hint">If your project is a fit, you'll hear from me within 48 hours.</p>
+      </div>
+      <div class="contact-fields">
+        <div class="field-group">
+          <label class="field-label">Contact</label>
+          <input type="text" class="field-input" id="contactEmail" placeholder="Email or phone number" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Preferred Contact Method</label>
+          <select class="field-select" id="contactMethod" onchange="handleContactMethod()">
+            <option value="email">Email</option>
+            <option value="whatsapp">WhatsApp</option>
+            <option value="sms">SMS</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Instagram (optional)</label>
+          <input type="text" class="field-input" id="contactInsta" placeholder="@handle" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Location / City</label>
+          <input type="text" class="field-input" id="contactCity" placeholder="Sydney, Melbourne, etc." />
+        </div>
+        <div class="field-group" style="grid-column:1/-1">
+          <label class="field-label">Anything else to add?</label>
+          <textarea class="field-input" id="contactNotes" placeholder="Vision, references, specific requirements — anything that makes your project worth doing."></textarea>
+        </div>
+      </div>
+
+      <!-- Photo upload -->
+      <div style="margin-bottom: 48px;">
+        <p class="field-label" style="margin-bottom:8px;">Show me the subject</p>
+        <p class="upload-hint">A few photos of the car (or product) go a long way. This is optional — but the best collaborations start with something worth shooting.</p>
+        <div class="upload-previews" id="uploadPreviews"></div>
+        <div class="upload-area" id="uploadArea">
+          <input type="file" id="photoUpload" accept="image/*" multiple onchange="handleFileSelect(event)" />
+          <span class="upload-icon">⊕</span>
+          <p class="upload-title">Drop photos here</p>
+          <p class="upload-desc">or click to browse &nbsp;·&nbsp; JPG, PNG, HEIC &nbsp;·&nbsp; up to 10 files</p>
+        </div>
+      </div>
+
+      <div class="step-nav"><button class="btn-back" onclick="goToStep(3)">Back</button><div class="btn-next-group"><button class="btn-next" onclick="submitForm()">Submit Request</button></div></div>
+    </div>
+
+    <!-- Confirmation -->
+    <div class="confirmation" id="confirmation">
+      <div class="conf-mark">✦</div>
+      <h2 class="conf-title" id="confTitle"></h2>
+      <p class="conf-body">Your collaboration request has been logged.<br>If your project is a fit, you'll hear from me within 48 hours.<br><br>I take on a limited number of projects each month — thank you for your patience.</p>
+      <p class="conf-note">RDVS Photo &nbsp;/&nbsp; Sydney, Australia</p>
+    </div>
+
+  </div>
+</section>
+
+<footer>
+  <span class="footer-brand">RDVS Photo</span>
+  <span class="footer-copy">© 2026 &nbsp;—&nbsp; All rights reserved</span>
+  <a href="#" class="footer-admin" onclick="openAdmin(event)">Admin</a>
+</footer>
+
+<form id="hiddenForm" action="https://formspree.io/f/xeepnzyw" method="POST" style="display:none;" enctype="multipart/form-data">
+  <input type="hidden" name="client_name" id="f_name" />
+  <input type="hidden" name="shoot_type" id="f_shoottype" />
+  <input type="hidden" name="car_model" id="f_carmodel" />
+  <input type="hidden" name="lighting" id="f_lighting" />
+  <input type="hidden" name="preferred_dates" id="f_dates" />
+  <input type="email" name="email" id="f_email" />
+  <input type="hidden" name="contact_method" id="f_method" />
+  <input type="hidden" name="phone" id="f_phone" />
+  <input type="hidden" name="instagram" id="f_insta" />
+  <input type="hidden" name="city" id="f_city" />
+  <input type="hidden" name="notes" id="f_notes" />
+</form>
+
+<!-- ═══ ADMIN ═══ -->
+<div id="adminOverlay">
+  <div class="admin-login" id="adminLogin">
+    <h2 class="admin-login-title">Admin Access</h2>
+    <input type="password" class="admin-pw-input" id="adminPw" placeholder="Password" onkeydown="if(event.key==='Enter')checkAdminPw()" />
+    <button class="admin-save" onclick="checkAdminPw()">Enter</button>
+    <p class="admin-pw-error" id="adminPwError"></p>
+  </div>
+  <div class="admin-panel" id="adminPanel" style="display:none;">
+    <div class="admin-header">
+      <h2 class="admin-title">Availability Settings</h2>
+      <button class="admin-close" onclick="closeAdmin()">✕</button>
+    </div>
+
+    <div class="admin-section">
+      <p class="admin-section-title">Portfolio URL</p>
+      <input type="url" class="admin-text-input" id="adminPortfolioUrl" placeholder="https://your-portfolio.com" />
+    </div>
+
+    <div class="admin-section">
+      <p class="admin-section-title">Slots Remaining This Month</p>
+      <div class="slots-control">
+        <button class="slots-btn" onclick="changeSlots(-1)">−</button>
+        <div><div class="slots-display" id="adminSlotsDisplay">2</div><div class="slots-label">available slots</div></div>
+        <button class="slots-btn" onclick="changeSlots(1)">+</button>
+      </div>
+    </div>
+
+    <div class="admin-section">
+      <p class="admin-section-title">Block Weekends</p>
+      <p style="font-size:11px;color:var(--muted);letter-spacing:0.06em;margin-bottom:24px;line-height:1.9;">Click any weekend to toggle it as unavailable.</p>
+      <div>
+        <div class="blocked-cal-header">
+          <span class="blocked-cal-month" id="adminCalLabel"></span>
+          <div class="cal-nav">
+            <button class="cal-btn" onclick="changeAdminMonth(-1)">←</button>
+            <button class="cal-btn" onclick="changeAdminMonth(1)">→</button>
+          </div>
+        </div>
+        <div class="blocked-cal-grid" id="adminCalGrid"></div>
+      </div>
+    </div>
+
+    <div class="admin-section">
+      <p class="admin-section-title">Shoot Type Card Photos</p>
+      <p style="font-size:11px;color:var(--muted);letter-spacing:0.06em;margin-bottom:24px;line-height:1.9;">Paste a direct image URL for each shoot type card.</p>
+      <div class="admin-photo-grid" id="shootPhotoGrid"></div>
+    </div>
+
+    <div class="admin-section">
+      <p class="admin-section-title">Lighting Card Photos</p>
+      <p style="font-size:11px;color:var(--muted);letter-spacing:0.06em;margin-bottom:24px;line-height:1.9;">Paste a direct image URL for each lighting card.</p>
+      <div class="admin-photo-grid" id="lightingPhotoGrid"></div>
+    </div>
+
+    <div style="display:flex;align-items:center;padding-top:8px;">
+      <button class="admin-save" onclick="saveAdminSettings()">Save Changes</button>
+      <span class="admin-saved-msg" id="adminSavedMsg">Saved ✓</span>
+    </div>
+  </div>
+</div>
+
+<script>
+const ADMIN_PASSWORD = 'rdvs2026'; // ← Change this
+
+// ── CONFIG ──
+const SHOOT_CONFIG = [
+  { value:'car-exterior', icon:'🚗', title:'Car — Exterior', desc:'Dynamic or static, location-led automotive exteriors', fallback:'linear-gradient(160deg,#0a1018 0%,#141e24 50%,#060809 100%)', multi: true },
+  { value:'car-interior', icon:'🪑', title:'Car — Interior', desc:'Detail and cabin shots, stitched or standalone', fallback:'linear-gradient(160deg,#0d1014 0%,#1a1a20 50%,#060809 100%)', multi: true },
+  { value:'car-full',     icon:'📷', title:'Car — Full Feature', desc:'Comprehensive coverage, interior + exterior editorial', fallback:'linear-gradient(160deg,#0c1216 0%,#182028 50%,#060809 100%)', multi: true },
+  { value:'product',      icon:'📦', title:'Product', desc:'Commercial product photography, studio or location', fallback:'linear-gradient(160deg,#101010 0%,#1c1c1c 100%)', multi: true },
+  { value:'event',        icon:'🎞', title:'Event', desc:'Automotive or lifestyle events, track days, shows', fallback:'linear-gradient(160deg,#0a0e12 0%,#141c22 100%)', multi: true },
+  { value:'other',        icon:'✦', title:'Other', desc:'Something different — describe it in the notes', fallback:'linear-gradient(160deg,#101010 0%,#1a1a1a 100%)', multi: true }
+];
+
+const LIGHTING_CONFIG = [
+  { value:'sunrise', icon:'🌅', title:'Sunrise',       desc:'Golden hour. Soft, warm, directional. Typically 5–7am.', fallback:'linear-gradient(160deg,#1a1008 0%,#2d1f0a 40%,#0a0c10 100%)', multi: false },
+  { value:'sunset',  icon:'🌇', title:'Sunset',        desc:'The classic. Warm tones, long shadows, strong atmosphere.', fallback:'linear-gradient(160deg,#0e0a14 0%,#1c0e08 40%,#060809 100%)', multi: false },
+  { value:'night',   icon:'🌃', title:'Night',         desc:'Urban glow, long exposure, dramatic contrast.', fallback:'linear-gradient(160deg,#060809 0%,#0a1218 50%,#0d1a1c 100%)', multi: false },
+  { value:'none',    icon:'◎',  title:'No Preference', desc:'Open to direction, or not applicable to this project.', fallback:'linear-gradient(160deg,#101010 0%,#1a1a1a 100%)', multi: false }
+];
+
+// ── STATE ──
+let slotsRemaining = 2;
+let unavailableWeekends = [];
+let shootPhotos = {};
+let lightingPhotos = {};
+let portfolioUrl = '';
+let clientName = '';
+let selectedShootTypes = [];
+let selectedLighting = '';
+const selectedDates = [];
+let uploadedFiles = [];
+
+function loadSettings() {
+  try {
+    const s = localStorage.getItem('rdvs_settings');
+    if (s) {
+      const d = JSON.parse(s);
+      slotsRemaining = d.slots ?? 2;
+      unavailableWeekends = d.blocked ?? [];
+      shootPhotos = d.shootPhotos ?? {};
+      lightingPhotos = d.lightingPhotos ?? {};
+      portfolioUrl = d.portfolioUrl ?? '';
+    }
+  } catch(e) {}
+}
+function persistSettings() {
+  try { localStorage.setItem('rdvs_settings', JSON.stringify({ slots: slotsRemaining, blocked: unavailableWeekends, shootPhotos, lightingPhotos, portfolioUrl })); } catch(e) {}
+}
+
+// ── CURSOR ──
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; cursor.style.left=mx+'px'; cursor.style.top=my+'px'; });
+(function animRing(){ rx+=(mx-rx)*0.12; ry+=(my-ry)*0.12; ring.style.left=rx+'px'; ring.style.top=ry+'px'; requestAnimationFrame(animRing); })();
+function attachCursorHover() {
+  document.querySelectorAll('button,a,.photo-card,.cal-day.available,.bcd.weekend,.upload-area').forEach(el => {
+    el.addEventListener('mouseenter', ()=>{ cursor.style.width='16px'; cursor.style.height='16px'; ring.style.opacity='0'; });
+    el.addEventListener('mouseleave', ()=>{ cursor.style.width='8px'; cursor.style.height='8px'; ring.style.opacity='1'; });
+  });
+}
+
+// ── PORTFOLIO LINK ──
+function applyPortfolioLink() {
+  const link = document.getElementById('heroPortfolioLink');
+  if (portfolioUrl) {
+    link.href = portfolioUrl;
+    link.style.display = 'inline-flex';
+  } else {
+    link.style.display = 'none';
+  }
+}
+
+// ── NAME-FIRST ──
+function startFromName() {
+  const val = document.getElementById('clientName').value.trim();
+  if (!val) { document.getElementById('clientName').focus(); return; }
+  clientName = val.charAt(0).toUpperCase() + val.slice(1);
+  goToStep(1);
+}
+
+// ── STEP QUESTIONS (personalised) ──
+const QUESTIONS = {
+  1: () => `${clientName}, what are you looking to <em>shoot?</em>`,
+  2: () => `What light suits the <em>vision?</em>`,
+  3: () => `When works for you, <em>${clientName}?</em>`,
+  4: () => `Last step — how do I <em>reach you?</em>`
+};
+
+// ── STEPS ──
+let currentStep = 0;
+function goToStep(n) {
+  document.getElementById('step'+currentStep).classList.remove('active');
+  currentStep = n;
+  const el = document.getElementById('step'+n);
+  el.classList.add('active');
+  // Inject personalised question
+  const qEl = document.getElementById('q'+n);
+  if (qEl && QUESTIONS[n]) qEl.innerHTML = QUESTIONS[n]();
+  // Update progress (steps 1-4)
+  document.getElementById('progressBar').style.width = n > 0 ? (n/4*100)+'%' : '0%';
+  window.scrollTo({ top: document.getElementById('collaborate').offsetTop-40, behavior:'smooth' });
+  attachCursorHover();
+}
+
+// ── PHOTO CARDS ──
+function buildPhotoCards(config, containerId, multiSelect, photoMap, selectionRef) {
+  const grid = document.getElementById(containerId);
+  grid.innerHTML = '';
+  config.forEach(item => {
+    const url = photoMap[item.value] || '';
+    const bgStyle = url ? `background-image:url('${url}')` : `background:${item.fallback}`;
+    const isSelected = multiSelect
+      ? selectionRef.includes(item.value)
+      : selectionRef === item.value;
+    const card = document.createElement('div');
+    card.className = 'photo-card' + (isSelected ? ' selected' : '');
+    card.dataset.value = item.value;
+    card.innerHTML = `<div class="pc-bg" style="${bgStyle}"></div><div class="pc-tint"></div><div class="pc-wash"></div><div class="pc-check"></div><div class="pc-content"><span class="pc-icon">${item.icon}</span><span class="pc-title">${item.title}</span><span class="pc-desc">${item.desc}</span></div>`;
+    if (multiSelect) {
+      card.onclick = () => {
+        card.classList.toggle('selected');
+        const v = card.dataset.value;
+        if (card.classList.contains('selected')) { selectedShootTypes.push(v); }
+        else { selectedShootTypes.splice(selectedShootTypes.indexOf(v), 1); }
+        document.getElementById('carModelWrap').style.display = selectedShootTypes.some(t=>t.startsWith('car')) ? 'block' : 'none';
+      };
+    } else {
+      card.onclick = () => {
+        document.querySelectorAll(`#${containerId} .photo-card`).forEach(c=>c.classList.remove('selected'));
+        card.classList.add('selected');
+        selectedLighting = item.value;
+      };
+    }
+    grid.appendChild(card);
+  });
+}
+
+// ── CALENDAR ──
+let calYear, calMonth;
+const today = new Date();
+const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const dayLabels = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+function initCalendar() { calYear=today.getFullYear(); calMonth=today.getMonth(); renderCalendar(); }
+function changeMonth(dir) { calMonth+=dir; if(calMonth>11){calMonth=0;calYear++;} if(calMonth<0){calMonth=11;calYear--;} renderCalendar(); }
+function renderCalendar() {
+  document.getElementById('calMonthLabel').textContent = monthNames[calMonth]+' '+calYear;
+  const grid = document.getElementById('calGrid'); grid.innerHTML = '';
+  dayLabels.forEach(d=>{ const l=document.createElement('div'); l.className='cal-day-label'; l.textContent=d; grid.appendChild(l); });
+  const firstDay=new Date(calYear,calMonth,1).getDay();
+  const daysInMonth=new Date(calYear,calMonth+1,0).getDate();
+  for(let i=0;i<firstDay;i++){ const b=document.createElement('div'); b.className='cal-day'; grid.appendChild(b); }
+  for(let d=1;d<=daysInMonth;d++){
+    const date=new Date(calYear,calMonth,d); const dow=date.getDay();
+    const isWeekend=dow===0||dow===6;
+    const isPast=date<new Date(today.getFullYear(),today.getMonth(),today.getDate());
+    const dateStr=`${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const isBlocked=unavailableWeekends.includes(dateStr);
+    const cell=document.createElement('div'); cell.className='cal-day'; cell.textContent=d;
+    if(isWeekend&&!isPast&&!isBlocked){
+      cell.classList.add('available');
+      if(selectedDates.includes(dateStr)) cell.classList.add('selected');
+      const dot=document.createElement('div'); dot.className='location-dot'; cell.appendChild(dot);
+      cell.onclick=()=>toggleDate(dateStr,cell);
+    }
+    grid.appendChild(cell);
+  }
+  attachCursorHover();
+}
+function toggleDate(dateStr,cell){
+  const idx=selectedDates.indexOf(dateStr);
+  if(idx>-1){ selectedDates.splice(idx,1); cell.classList.remove('selected'); }
+  else { selectedDates.push(dateStr); cell.classList.add('selected'); }
+  renderSelectedDates();
+}
+function renderSelectedDates(){
+  const c=document.getElementById('selectedDatesDisplay'); c.innerHTML='';
+  [...selectedDates].sort().forEach(d=>{ const [y,m,dy]=d.split('-'); const date=new Date(y,m-1,dy); const label=date.toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'long'}); const tag=document.createElement('span'); tag.className='selected-date-tag'; tag.innerHTML=`${label} <button onclick="removeDate('${d}')">×</button>`; c.appendChild(tag); });
+}
+function removeDate(dateStr){ const idx=selectedDates.indexOf(dateStr); if(idx>-1) selectedDates.splice(idx,1); renderCalendar(); renderSelectedDates(); }
+
+// ── CONTACT METHOD ──
+function handleContactMethod() {}
+
+// ── PHOTO UPLOAD ──
+function handleFileSelect(e) {
+  const files = Array.from(e.target.files);
+  files.forEach(file => {
+    if (uploadedFiles.length >= 10) return;
+    uploadedFiles.push(file);
+    const reader = new FileReader();
+    reader.onload = ev => addThumb(ev.target.result, uploadedFiles.length - 1);
+    reader.readAsDataURL(file);
+  });
+}
+function addThumb(src, idx) {
+  const thumbs = document.getElementById('uploadPreviews');
+  const div = document.createElement('div');
+  div.className = 'upload-thumb'; div.id = 'thumb_'+idx;
+  div.style.backgroundImage = `url('${src}')`;
+  const btn = document.createElement('button');
+  btn.className = 'upload-thumb-remove'; btn.textContent = '×'; btn.type = 'button';
+  btn.onclick = () => { uploadedFiles.splice(idx,1); div.remove(); };
+  div.appendChild(btn); thumbs.appendChild(div);
+}
+// Drag and drop
+const ua = document.getElementById('uploadArea');
+if (ua) {
+  ua.addEventListener('dragover', e => { e.preventDefault(); ua.classList.add('drag-over'); });
+  ua.addEventListener('dragleave', () => ua.classList.remove('drag-over'));
+  ua.addEventListener('drop', e => {
+    e.preventDefault(); ua.classList.remove('drag-over');
+    const files = Array.from(e.dataTransfer.files).filter(f=>f.type.startsWith('image/'));
+    files.forEach(file => {
+      if(uploadedFiles.length>=10)return;
+      uploadedFiles.push(file);
+      const reader=new FileReader();
+      reader.onload=ev=>addThumb(ev.target.result,uploadedFiles.length-1);
+      reader.readAsDataURL(file);
+    });
+  });
+}
+
+// ── SUBMIT ──
+function submitForm() {
+  const email = document.getElementById('contactEmail').value.trim();
+  if (!email) { alert('Please enter your email.'); return; }
+  document.getElementById('f_name').value = clientName;
+  document.getElementById('f_shoottype').value = selectedShootTypes.join(', ');
+  document.getElementById('f_carmodel').value = document.getElementById('carModel').value;
+  document.getElementById('f_lighting').value = selectedLighting;
+  document.getElementById('f_dates').value = selectedDates.join(', ');
+  document.getElementById('f_email').value = email;
+  document.getElementById('f_method').value = document.getElementById('contactMethod').value;
+  document.getElementById('f_phone').value = document.getElementById('contactEmail').value;
+  document.getElementById('f_insta').value = document.getElementById('contactInsta').value;
+  document.getElementById('f_city').value = document.getElementById('contactCity').value;
+  document.getElementById('f_notes').value = document.getElementById('contactNotes').value;
+
+  const formData = new FormData(document.getElementById('hiddenForm'));
+  uploadedFiles.forEach((file, i) => formData.append('photo_'+i, file, file.name));
+
+  fetch(document.getElementById('hiddenForm').action, {
+    method: 'POST', body: formData, headers: { 'Accept': 'application/json' }
+  }).then(() => showConfirmation()).catch(() => showConfirmation());
+}
+
+function showConfirmation() {
+  document.getElementById('step4').classList.remove('active');
+  document.getElementById('confirmation').classList.add('active');
+  document.getElementById('confTitle').innerHTML = `${clientName}, <em>we're in touch.</em>`;
+  document.getElementById('progressBar').style.width = '100%';
+  window.scrollTo({ top: document.getElementById('collaborate').offsetTop-40, behavior:'smooth' });
+}
+
+// ── ADMIN ──
+let adminLoggedIn=false, adminCalYear, adminCalMonth;
+function openAdmin(e) {
+  e.preventDefault();
+  document.getElementById('adminOverlay').classList.add('open');
+  if(!adminLoggedIn){ document.getElementById('adminLogin').style.display='block'; document.getElementById('adminPanel').style.display='none'; setTimeout(()=>document.getElementById('adminPw').focus(),100); }
+}
+function closeAdmin() { document.getElementById('adminOverlay').classList.remove('open'); }
+function checkAdminPw() {
+  if(document.getElementById('adminPw').value===ADMIN_PASSWORD){
+    adminLoggedIn=true; document.getElementById('adminLogin').style.display='none'; document.getElementById('adminPanel').style.display='block'; document.getElementById('adminPw').value=''; loadAdminPanel();
+  } else { document.getElementById('adminPwError').textContent='Incorrect password.'; document.getElementById('adminPw').value=''; }
+}
+function loadAdminPanel() {
+  document.getElementById('adminSlotsDisplay').textContent = slotsRemaining;
+  document.getElementById('adminPortfolioUrl').value = portfolioUrl;
+  adminCalYear=today.getFullYear(); adminCalMonth=today.getMonth(); renderAdminCalendar();
+  buildAdminPhotoInputs('shootPhotoGrid', SHOOT_CONFIG, shootPhotos);
+  buildAdminPhotoInputs('lightingPhotoGrid', LIGHTING_CONFIG, lightingPhotos);
+  attachCursorHover();
+}
+function buildAdminPhotoInputs(gridId, config, photoMap) {
+  const grid = document.getElementById(gridId); grid.innerHTML = '';
+  config.forEach(item => {
+    const url = photoMap[item.value] || '';
+    const row = document.createElement('div'); row.className = 'admin-photo-row';
+    const preview = document.createElement('div'); preview.className = 'admin-photo-preview'; preview.id = 'prev_'+gridId+'_'+item.value;
+    if(url){preview.style.backgroundImage=`url('${url}')`;preview.textContent='';}else{preview.textContent=item.title;}
+    const input = document.createElement('input'); input.type='url'; input.className='photo-url-input'; input.placeholder=`https://... (${item.title})`; input.value=url; input.dataset.key=item.value; input.dataset.grid=gridId;
+    input.oninput=()=>{ const v=input.value.trim(); const p=document.getElementById('prev_'+gridId+'_'+item.value); if(v){p.style.backgroundImage=`url('${v}')`;p.textContent='';}else{p.style.backgroundImage='';p.textContent=item.title;} };
+    row.appendChild(preview); row.appendChild(input); grid.appendChild(row);
+  });
+}
+function changeSlots(dir){ slotsRemaining=Math.max(0,slotsRemaining+dir); document.getElementById('adminSlotsDisplay').textContent=slotsRemaining; }
+function changeAdminMonth(dir){ adminCalMonth+=dir; if(adminCalMonth>11){adminCalMonth=0;adminCalYear++;} if(adminCalMonth<0){adminCalMonth=11;adminCalYear--;} renderAdminCalendar(); }
+function renderAdminCalendar(){
+  document.getElementById('adminCalLabel').textContent=monthNames[adminCalMonth]+' '+adminCalYear;
+  const grid=document.getElementById('adminCalGrid'); grid.innerHTML='';
+  dayLabels.forEach(d=>{const l=document.createElement('div');l.className='bcd-label';l.textContent=d;grid.appendChild(l);});
+  const firstDay=new Date(adminCalYear,adminCalMonth,1).getDay();
+  const daysInMonth=new Date(adminCalYear,adminCalMonth+1,0).getDate();
+  for(let i=0;i<firstDay;i++){const b=document.createElement('div');b.className='bcd';grid.appendChild(b);}
+  for(let d=1;d<=daysInMonth;d++){
+    const date=new Date(adminCalYear,adminCalMonth,d); const dow=date.getDay();
+    const isWeekend=dow===0||dow===6;
+    const isPast=date<new Date(today.getFullYear(),today.getMonth(),today.getDate());
+    const dateStr=`${adminCalYear}-${String(adminCalMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const cell=document.createElement('div'); cell.textContent=d; cell.className='bcd';
+    if(isWeekend&&!isPast){ cell.classList.add('weekend'); if(unavailableWeekends.includes(dateStr))cell.classList.add('blocked'); cell.onclick=()=>{ if(unavailableWeekends.includes(dateStr)){unavailableWeekends.splice(unavailableWeekends.indexOf(dateStr),1);cell.classList.remove('blocked');}else{unavailableWeekends.push(dateStr);cell.classList.add('blocked');} }; }
+    grid.appendChild(cell);
+  }
+  attachCursorHover();
+}
+function saveAdminSettings(){
+  document.getElementById('heroSlots').textContent = slotsRemaining;
+  portfolioUrl = document.getElementById('adminPortfolioUrl').value.trim();
+  applyPortfolioLink();
+  document.querySelectorAll('#shootPhotoGrid .photo-url-input').forEach(inp=>{ shootPhotos[inp.dataset.key]=inp.value.trim(); });
+  document.querySelectorAll('#lightingPhotoGrid .photo-url-input').forEach(inp=>{ lightingPhotos[inp.dataset.key]=inp.value.trim(); });
+  persistSettings();
+  renderCalendar();
+  buildPhotoCards(SHOOT_CONFIG, 'shootGrid', true, shootPhotos, selectedShootTypes);
+  buildPhotoCards(LIGHTING_CONFIG, 'lightingGrid', false, lightingPhotos, selectedLighting);
+  const msg=document.getElementById('adminSavedMsg'); msg.classList.add('show'); setTimeout(()=>msg.classList.remove('show'),2000);
+}
+document.getElementById('adminOverlay').addEventListener('click', e=>{ if(e.target===document.getElementById('adminOverlay'))closeAdmin(); });
+
+// ── INIT ──
+loadSettings();
+document.getElementById('heroSlots').textContent = slotsRemaining;
+applyPortfolioLink();
+buildPhotoCards(SHOOT_CONFIG,   'shootGrid',    true,  shootPhotos,   selectedShootTypes);
+buildPhotoCards(LIGHTING_CONFIG,'lightingGrid', false, lightingPhotos, selectedLighting);
+initCalendar();
+attachCursorHover();
+</script>
+</body>
+</html>
